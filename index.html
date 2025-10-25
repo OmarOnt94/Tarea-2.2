@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<!-- Declaración DOCTYPE para indicar que es un documento HTML5 -->
+<html lang="es">
+<head>
+    <!-- La etiqueta <head> contiene metadatos y configuraciones del documento -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estructura Básica HTML con Formulario</title>
+    <!-- Estilos CSS básicos para el fondo, tipografía, colores y tabla -->
+    <style>
+        body {
+            background-color: #f0f8ff; /* Color de fondo azul claro */
+            font-family: Arial, sans-serif; /* Tipografía general */
+            color: #333; /* Color de texto principal */
+        }
+        h1 {
+            color: #2f4f4f; /* Color oscuro para el encabezado */
+            text-align: center;
+            font-style: italic; /* Itálica para el encabezado */
+        }
+        div.container {
+            background-color: #e6e6fa; /* Fondo lavanda para el contenedor */
+            padding: 20px;
+            margin: 20px;
+            border: 1px solid #ccc; /* Borde gris claro */
+        }
+        form {
+            margin: 20px;
+        }
+        input, button {
+            margin: 5px;
+            padding: 8px;
+            font-size: 16px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #2f4f4f;
+            color: white;
+        }
+        button {
+            background-color: #4682b4;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #4169e1;
+        }
+        .error {
+            color: red;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Cuerpo principal del documento -->
+    <h1>Bienvenidos a mi página web</h1>
+    <!-- Encabezado principal de la página -->
+
+    <!-- Contenedor para el formulario -->
+    <div class="container">
+        <h2>Formulario de Registro</h2>
+        <form id="registroForm">
+            <label for="nombre">Nombre:</label>
+            <input type="text" id="nombre" name="nombre" placeholder="Ingresa tu nombre"><br>
+            <label for="edad">Edad:</label>
+            <input type="number" id="edad" name="edad" placeholder="Ingresa tu edad"><br>
+            <label for="correo">Correo Electrónico:</label>
+            <input type="email" id="correo" name="correo" placeholder="Ingresa tu correo"><br>
+            <button type="button" onclick="agregarRegistro()">Registrar</button>
+            <button type="button" onclick="eliminarRegistro()">Eliminar Registro</button>
+        </form>
+        <p id="errorMensaje" class="error"></p>
+    </div>
+
+    <!-- Contenedor para la tabla dinámica -->
+    <div class="container">
+        <h2>Registros</h2>
+        <table id="tablaRegistros">
+            <thead>
+                <tr>
+                    <th>Clave</th>
+                    <th>Nombre</th>
+                    <th>Edad</th>
+                    <th>Correo</th>
+                </tr>
+            </thead>
+            <tbody id="cuerpoTabla"></tbody>
+        </table>
+    </div>
+
+    <!-- JavaScript para la funcionalidad -->
+    <script>
+        // Hash para almacenar los registros
+        let registro = {};
+
+        // Función para validar que todos los campos estén llenos
+        function validarFormulario(nombre, edad, correo) {
+            if (!nombre || !edad || !correo) {
+                document.getElementById('errorMensaje').textContent = 'Por favor, completa todos los campos.';
+                return false;
+            }
+            document.getElementById('errorMensaje').textContent = '';
+            return true;
+        }
+
+        // Función para agregar un registro
+        function agregarRegistro() {
+            const nombre = document.getElementById('nombre').value;
+            const edad = document.getElementById('edad').value;
+            const correo = document.getElementById('correo').value;
+
+            // Validar formulario
+            if (!validarFormulario(nombre, edad, correo)) {
+                return;
+            }
+
+            // Generar clave única (usamos timestamp como ejemplo)
+            const clave = Date.now().toString();
+
+            // Guardar en el hash
+            registro[clave] = { nombre, edad, correo };
+
+            // Actualizar la tabla
+            actualizarTabla();
+
+            // Limpiar el formulario
+            document.getElementById('registroForm').reset();
+        }
+
+        // Función para actualizar la tabla con los datos del hash
+        function actualizarTabla() {
+            const cuerpoTabla = document.getElementById('cuerpoTabla');
+            cuerpoTabla.innerHTML = ''; // Limpiar tabla
+
+            for (const clave in registro) {
+                const { nombre, edad, correo } = registro[clave];
+                const fila = document.createElement('tr');
+                fila.innerHTML = `
+                    <td>${clave}</td>
+                    <td>${nombre}</td>
+                    <td>${edad}</td>
+                    <td>${correo}</td>
+                `;
+                cuerpoTabla.appendChild(fila);
+            }
+        }
+
+        // Función para eliminar un registro
+        function eliminarRegistro() {
+            const clave = prompt('Ingresa la clave del registro a eliminar:');
+            if (clave && registro[clave]) {
+                delete registro[clave];
+                actualizarTabla();
+                document.getElementById('errorMensaje').textContent = 'Registro eliminado con éxito.';
+            } else {
+                document.getElementById('errorMensaje').textContent = 'Clave no encontrada o inválida.';
+            }
+        }
+    </script>
+</body>
+</html>
